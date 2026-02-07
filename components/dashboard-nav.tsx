@@ -52,11 +52,11 @@ export function DashboardNav({ children }: { children: React.ReactNode }) {
         {/* Logo - Desktop Only */}
         <div className="hidden md:flex items-center gap-3 p-6 border-b border-border">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-sm font-bold text-primary-foreground">SA</span>
+            <span className="text-sm font-bold text-primary-foreground">MJ</span>
           </div>
           <div>
-            <h1 className="text-sm font-semibold text-sidebar-foreground">Synthetic</h1>
-            <p className="text-xs text-muted-foreground">Artifact Generator</p>
+            <h1 className="text-sm font-semibold text-sidebar-foreground">Mayajal</h1>
+            {/* <p className="text-xs text-muted-foreground">Artifact Generator</p> */}
           </div>
         </div>
 

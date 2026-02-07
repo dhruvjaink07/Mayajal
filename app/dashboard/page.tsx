@@ -14,13 +14,13 @@ export default function DashboardHome() {
       trend: 'up',
       description: 'Artifacts generated this month',
     },
-    {
-      title: 'Active Queue',
-      value: '23',
-      change: '-5%',
-      trend: 'down',
-      description: 'Jobs currently processing',
-    },
+      // {
+      //   title: 'Active Queue',
+      //   value: '23',
+      //   change: '-5%',
+      //   trend: 'down',
+      //   description: 'Jobs currently processing',
+      // },
     {
       title: 'Avg Generation Time',
       value: '1.2s',
