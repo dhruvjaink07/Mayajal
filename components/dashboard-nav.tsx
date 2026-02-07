@@ -12,7 +12,6 @@ import { Moon, Sun, Menu, X, Home, Zap, BarChart3, Settings } from 'lucide-react
 const navItems = [
   { label: 'Home', href: '/dashboard', icon: Home },
   { label: 'Generate', href: '/dashboard/generate', icon: Zap },
-  { label: 'Queue', href: '/dashboard/queue', icon: BarChart3 },
   { label: 'Artifacts', href: '/dashboard/artifacts', icon: Settings },
 ]
 

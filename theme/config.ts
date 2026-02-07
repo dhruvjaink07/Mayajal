@@ -1,13 +1,13 @@
 export const themeConfig = {
   light: {
-    primary: '#2563eb',
-    secondary: '#64748b',
-    accent: '#06b6d4',
-    background: '#ffffff',
-    foreground: '#0f172a',
-    muted: '#f1f5f9',
-    mutedForeground: '#64748b',
-    border: '#e2e8f0',
+    primary: '#9b6b43',
+    secondary: '#c98860',
+    accent: '#8e5431',
+    background: '#f3e3d3',
+    foreground: '#744c24',
+    muted: '#efcead',
+    mutedForeground: '#9b6b43',
+    border: '#c98860',
   },
   dark: {
     primary: '#3b82f6',
