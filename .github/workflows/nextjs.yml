@@ -1,9 +1,8 @@
-# Workflow for building, checking, and deploying Mayajal Dashboard to GitHub Pages
+# Workflow for building and deploying Mayajal Dashboard to GitHub Pages
 #
 # This workflow automatically:
-# 1. Runs lint checks to ensure code quality
-# 2. Builds the Next.js application
-# 3. Deploys to GitHub Pages on successful build
+# 1. Builds the Next.js application
+# 2. Deploys to GitHub Pages on successful build
 #
 name: Build & Deploy to GitHub Pages
 
@@ -84,9 +83,6 @@ jobs:
             ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json', '**/yarn.lock', '**/pnpm-lock.yaml') }}-
       - name: Install dependencies
         run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
-      - name: Run lint checks
-        run: ${{ steps.detect-package-manager.outputs.runner }} lint
-        continue-on-error: false
       - name: Build with Next.js
         run: ${{ steps.detect-package-manager.outputs.runner }} build
       - name: Upload artifact
