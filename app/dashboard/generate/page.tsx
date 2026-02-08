@@ -10,21 +10,10 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } fr
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Slider } from '@/components/ui/slider'
+import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import { generateArtifacts } from '@/api/mock'
-
-const ROLES = [
-  "Backend Engineer",
-  "Frontend Developer",
-  "DevOps Engineer",
-  "ML Engineer",
-  "Data Engineer",
-  "Full Stack Developer",
-  "Security Engineer",
-  "Cloud Architect",
-  "SRE",
-  "Database Administrator",
-]
 
 const COMPANIES = [
   "TechCorp",
@@ -37,37 +26,78 @@ const COMPANIES = [
   "NeuralWorks",
 ]
 
-const FIRST_NAMES = [
-  "Alice", "Bob", "Charlie", "Diana", "Eve", "Frank",
-  "Grace", "Henry", "Isabel", "Jack", "Karen", "Leo"
+const DEPARTMENTS = [
+  "Engineering",
+  "Product",
+  "Design",
+  "Marketing",
+  "Sales",
+  "Customer Support",
+  "HR",
+  "Finance",
+  "Operations",
+  "Legal",
 ]
 
-const LAST_NAMES = [
-  "Johnson", "Smith", "Williams", "Brown", "Jones",
-  "Garcia", "Miller", "Davis", "Rodriguez", "Martinez"
-]
-
-const QUIRKS = [
-  "Coffee addict",
-  "Night owl",
-  "Open source enthusiast",
-  "Tech blogger",
-  "Podcast listener",
-  "Terminal lover",
-  "Documentation focused",
+const LANGUAGES_REGIONS = [
+  "English (US)",
+  "English (UK)",
+  "English (Australia)",
+  "English (Canada)",
+  "Hindi (India - North)",
+  "Hindi (India - Delhi NCR)",
+  "Tamil (India - South)",
+  "Telugu (India - South)",
+  "Kannada (India - Bangalore)",
+  "Malayalam (India - Kerala)",
+  "Marathi (India - Maharashtra)",
+  "Bengali (India - West Bengal)",
+  "Gujarati (India - Gujarat)",
+  "Punjabi (India - Punjab)",
+  "English (India - Bangalore)",
+  "English (India - Hyderabad)",
+  "English (India - Mumbai)",
+  "Spanish (Spain)",
+  "Spanish (Mexico)",
+  "Spanish (Latin America)",
+  "French (France)",
+  "French (Canada)",
+  "German (Germany)",
+  "German (Austria)",
+  "Japanese (Japan)",
+  "Chinese (Mandarin)",
+  "Chinese (Cantonese)",
+  "Korean (South Korea)",
+  "Portuguese (Brazil)",
+  "Portuguese (Portugal)",
+  "Italian (Italy)",
+  "Dutch (Netherlands)",
+  "Russian (Russia)",
+  "Arabic (UAE)",
+  "Arabic (Saudi Arabia)",
+  "Swedish (Sweden)",
+  "Norwegian (Norway)",
+  "Danish (Denmark)",
+  "Finnish (Finland)",
+  "Polish (Poland)",
+  "Turkish (Turkey)",
+  "Vietnamese (Vietnam)",
+  "Thai (Thailand)",
+  "Indonesian (Indonesia)",
+  "Malay (Malaysia)",
+  "Tagalog (Philippines)",
 ]
 
 const formSchema = z.object({
   worldPreset: z.enum(['Startup', 'Mid SaaS', 'Custom']),
-  // Artifact selection
-  artifactRole: z.string(),
-  customRole: z.string().optional().nullable(),
+  // Company information
+  numberOfUsers: z.number().min(1),
+  nativeLanguageRegion: z.string().min(1),
+  departments: z.array(z.string()).min(1, "Select at least one department"),
+  sampleDocs: z.string().optional(),
+  documentFiles: z.any().optional(),
   company: z.string(),
   customCompany: z.string().optional().nullable(),
-  // Behavioral style -> person details and quirk
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
-  quirk: z.string().optional().nullable(),
   // Artifact categories
   categories: z.object({
     code: z.boolean(),
@@ -83,13 +113,13 @@ export default function GeneratePage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       worldPreset: 'Mid SaaS',
-      artifactRole: ROLES[0],
-      customRole: '',
+      numberOfUsers: 50,
+      nativeLanguageRegion: LANGUAGES_REGIONS[0],
+      departments: ['Engineering'],
+      sampleDocs: '',
+      documentFiles: null,
       company: COMPANIES[0],
       customCompany: '',
-      firstName: FIRST_NAMES[0],
-      lastName: LAST_NAMES[0],
-      quirk: QUIRKS[0],
       categories: {
         code: true,
         documentation: true,
@@ -104,16 +134,10 @@ export default function GeneratePage() {
       // Build a payload that includes the relevant selection info.
       const payload = {
         worldPreset: values.worldPreset,
-        // To avoid TypeScript mismatch with mock.GenerateRequest, cast as any.
-        persona: {
-          role: values.artifactRole === 'Other' ? values.customRole : values.artifactRole,
-          company: values.company === 'Other' ? values.customCompany : values.company,
-          firstName: values.firstName,
-          lastName: values.lastName,
-          quirk: values.quirk === '__none' ? null : values.quirk,
-          categories: values.categories,
-        },
-        // keep legacy fields with sensible defaults so mock API stays happy
+        numberOfUsers: values.numberOfUsers,
+        nativeLanguageRegion: values.nativeLanguageRegion,
+        departments: values.departments,
+        sampleDocs: values.sampleDocs,
         employees: 50,
         repos: 12,
         services: 8,
@@ -122,6 +146,14 @@ export default function GeneratePage() {
           documentation: values.categories.documentation ? 30 : 0,
           infrastructure: values.categories.infrastructure ? 10 : 0,
           tests: 0,
+        },
+        persona: {
+          role: 'Developer',
+          company: values.company === 'Other' ? values.customCompany : values.company,
+          firstName: 'John',
+          lastName: 'Doe',
+          quirk: null,
+          categories: values.categories,
         },
         sloppiness: 30,
         securityMaturity: 70,
@@ -179,58 +211,19 @@ export default function GeneratePage() {
             </CardContent>
           </Card>
 
-          {/* Population Controls (commented out for future use) */}
-          {/*
+          {/* Company Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Population Controls</CardTitle>
-              <CardDescription>Define the scale of your synthetic world</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              ... (removed temporarily)
-            </CardContent>
-          </Card>
-          */}
-
-          {/* Artifact Mix -> Role & Company selection */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Artifact Role & Company</CardTitle>
-              <CardDescription>Choose persona role and company (or add custom)</CardDescription>
+              <CardTitle>Company Information</CardTitle>
+              <CardDescription>Basic company and regional information</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <FormField
-                control={form.control}
-                name="artifactRole"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Role</FormLabel>
-                    <FormControl>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
-                          <SelectItem value="Other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    {form.watch('artifactRole') === 'Other' && (
-                      <div className="mt-3">
-                        <Input placeholder="Custom role" {...form.register('customRole')} />
-                      </div>
-                    )}
-                  </FormItem>
-                )}
-              />
-
               <FormField
                 control={form.control}
                 name="company"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Company</FormLabel>
+                    <FormLabel>Company Name</FormLabel>
                     <FormControl>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <SelectTrigger>
@@ -250,66 +243,93 @@ export default function GeneratePage() {
                   </FormItem>
                 )}
               />
-            </CardContent>
-          </Card>
-
-          {/* Behavioral Style -> Person name suggestions + quirk */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Behavioral Style</CardTitle>
-              <CardDescription>Person details and quirks</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>First Name</FormLabel>
-                      <FormControl>
-                        <Input list="first-names" {...field} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <datalist id="first-names">
-                  {FIRST_NAMES.map(n => <option key={n} value={n} />)}
-                </datalist>
-
-                <FormField
-                  control={form.control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Last Name</FormLabel>
-                      <FormControl>
-                        <Input list="last-names" {...field} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <datalist id="last-names">
-                  {LAST_NAMES.map(n => <option key={n} value={n} />)}
-                </datalist>
-              </div>
 
               <FormField
                 control={form.control}
-                name="quirk"
+                name="numberOfUsers"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Quirk</FormLabel>
+                    <div className="flex items-center justify-between mb-3">
+                      <FormLabel className="text-sm font-medium">No. Of Users</FormLabel>
+                      <span className="text-sm font-semibold text-primary">{field.value}</span>
+                    </div>
                     <FormControl>
-                      <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                      <Slider
+                        min={1}
+                        max={100}
+                        step={1}
+                        value={[field.value]}
+                        onValueChange={(vals) => field.onChange(vals[0])}
+                        className="w-full"
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nativeLanguageRegion"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Native Language Or Region the Company is residing in</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
-                            {QUIRKS.map(q => <SelectItem key={q} value={q}>{q}</SelectItem>)}
-                          </SelectContent>
-                      </Select>
-                    </FormControl>
+                      </FormControl>
+                      <SelectContent>
+                        {LANGUAGES_REGIONS.map(lang => (
+                          <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="departments"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>Multi Checkbox Button for Departments</FormLabel>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2">
+                      {DEPARTMENTS.map((dept) => (
+                        <FormField
+                          key={dept}
+                          control={form.control}
+                          name="departments"
+                          render={({ field }) => {
+                            return (
+                              <FormItem
+                                key={dept}
+                                className="flex flex-row items-center space-x-2 space-y-0"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(dept)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...field.value, dept])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== dept
+                                            )
+                                          )
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="text-sm font-normal cursor-pointer">
+                                  {dept}
+                                </FormLabel>
+                              </FormItem>
+                            )
+                          }}
+                        />
+                      ))}
+                    </div>
                   </FormItem>
                 )}
               />
@@ -322,7 +342,7 @@ export default function GeneratePage() {
               <CardTitle>Artifact Categories</CardTitle>
               <CardDescription>Select which categories to generate</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
@@ -356,6 +376,43 @@ export default function GeneratePage() {
                       <FormLabel className="flex-1">Infrastructure</FormLabel>
                       <FormControl>
                         <Checkbox className="ml-2" checked={field.value} onCheckedChange={val => field.onChange(!!val)} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="documentFiles"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Document Templates</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="file"
+                          accept=".pdf,.docx,.doc"
+                          multiple
+                          onChange={(e) => field.onChange(e.target.files)}
+                          className="cursor-pointer"
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="sampleDocs"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Or describe your company's document style, formatting, headers, signatures..."
+                          className="min-h-[100px]"
+                          {...field}
+                        />
                       </FormControl>
                     </FormItem>
                   )}
