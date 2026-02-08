@@ -132,39 +132,6 @@ export default function HoneypotsPage() {
         </Card>
       </div>
 
-      {/* Scalability Information */}
-      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 border-2 border-blue-200 dark:border-blue-800">
-        <CardContent className="pt-6">
-          <div className="flex items-start justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Network className="w-5 h-5 text-blue-600" />
-                <h3 className="font-semibold text-lg">API-Ready Scalable Architecture</h3>
-              </div>
-              <p className="text-sm text-muted-foreground max-w-2xl">
-                This honeypot network visualization dynamically scales based on API responses. 
-                The system efficiently renders and manages hundreds or thousands of honeypots with real-time monitoring, 
-                advanced filtering, and interactive exploration capabilities. Ready to expand as your network grows.
-              </p>
-            </div>
-            <div className="flex gap-6">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{honeypots.length}</div>
-                <div className="text-xs text-muted-foreground">Current</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-purple-600">{regions.length}</div>
-                <div className="text-xs text-muted-foreground">Regions</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{types.length}</div>
-                <div className="text-xs text-muted-foreground">Types</div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Honeynet Graph Visualization */}
       <Card>
         <CardHeader>
